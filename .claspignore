@@ -1,0 +1,6 @@
+# CLASP 忽略文件
+.git
+.gitignore
+node_modules
+README.md
+.claspignore

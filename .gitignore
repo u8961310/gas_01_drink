@@ -1,0 +1,28 @@
+# CLASP 設定檔（包含敏感資訊）
+.clasp.json
+
+# Claude 工作目錄
+.claude/
+
+# Node modules
+node_modules/
+
+# 系統檔案
+.DS_Store
+Thumbs.db
+
+# 編輯器設定
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日誌檔案
+*.log
+npm-debug.log*
+
+# 環境變數檔案
+.env
+.env.local
+.env.*.local

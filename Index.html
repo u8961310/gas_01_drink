@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五桐號 - 飲料訂購系統</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft JhengHei', 'PingFang TC', Arial, sans-serif;
+      background: linear-gradient(135deg, #FDB813 0%, #F7931E 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid #FDB813;
+    }
+
+    h1 {
+      color: #F7931E;
+      font-size: 32px;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #FDB813;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .price-display {
+      background: #FFF8E7;
+      border: 2px solid #FDB813;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      margin: 20px 0;
+      font-size: 24px;
+      font-weight: bold;
+      color: #F7931E;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #FDB813 0%, #F7931E 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(253, 184, 19, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .message.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .message.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      color: #F7931E;
+      margin-top: 10px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .radio-group {
+        gap: 8px;
+      }
+
+      .price-display {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>五桐號 飲料訂購</h1>
+      <p class="subtitle">Part of Your Daily</p>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <form id="orderForm">
+      <div class="form-group">
+        <label for="name">姓名 *</label>
+        <input type="text" id="name" name="name" required placeholder="請輸入您的姓名">
+      </div>
+
+      <div class="form-group">
+        <label for="category">飲料分類 *</label>
+        <select id="category" name="category" required>
+          <option value="">請選擇分類</option>
+          <option value="找好茶">找好茶 FLAVORED TEA</option>
+          <option value="找奶茶">找奶茶 MILK TEA</option>
+          <option value="找拿鐵">找拿鐵 TEA LATTE</option>
+          <option value="找新鮮">找新鮮 FRESH JUICE</option>
+          <option value="找冰淇淋">找冰淇淋 ICE CREAM</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="drink">飲料 *</label>
+        <select id="drink" name="drink" required disabled>
+          <option value="">請先選擇分類</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>大小 *</label>
+        <div class="radio-group">
+          <div class="radio-item">
+            <input type="radio" id="medium" name="size" value="中杯" data-price="m" required checked>
+            <label for="medium" style="margin: 0;">中杯</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="large" name="size" value="大杯" data-price="l" required>
+            <label for="large" style="margin: 0;">大杯</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="price-display" id="priceDisplay">請選擇飲料</div>
+
+      <div class="form-group">
+        <label>甜度 *</label>
+        <div class="radio-group">
+          <div class="radio-item">
+            <input type="radio" id="sugar0" name="sugar" value="無糖" required>
+            <label for="sugar0" style="margin: 0;">無糖</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="sugar25" name="sugar" value="25%糖" required>
+            <label for="sugar25" style="margin: 0;">25%糖</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="sugar50" name="sugar" value="半糖" required checked>
+            <label for="sugar50" style="margin: 0;">半糖</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="sugar70" name="sugar" value="少糖" required>
+            <label for="sugar70" style="margin: 0;">少糖</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="sugar100" name="sugar" value="全糖" required>
+            <label for="sugar100" style="margin: 0;">全糖</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>冰量 *</label>
+        <div class="radio-group">
+          <div class="radio-item">
+            <input type="radio" id="hot" name="ice" value="溫熱" required>
+            <label for="hot" style="margin: 0;">溫熱</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="noice" name="ice" value="去冰" required>
+            <label for="noice" style="margin: 0;">去冰</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="ice40" name="ice" value="微冰" required>
+            <label for="ice40" style="margin: 0;">微冰</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="ice70" name="ice" value="少冰" required>
+            <label for="ice70" style="margin: 0;">少冰</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="ice100" name="ice" value="正常冰" required checked>
+            <label for="ice100" style="margin: 0;">正常冰</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>加料（可多選）</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" id="topping1" name="toppings" value="波霸">
+            <label for="topping1" style="margin: 0;">波霸</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="topping2" name="toppings" value="珍珠">
+            <label for="topping2" style="margin: 0;">珍珠</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="topping3" name="toppings" value="燕麥">
+            <label for="topping3" style="margin: 0;">燕麥</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="topping4" name="toppings" value="椰果">
+            <label for="topping4" style="margin: 0;">椰果</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">備註</label>
+        <textarea id="notes" name="notes" placeholder="有其他需求請在這裡填寫..."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">提交訂單</button>
+      <div class="loading" id="loading">處理中...</div>
+    </form>
+  </div>
+
+  <script>
+    // 飲料菜單資料
+    const menuData = {
+      '找好茶': [
+        {name: '茉莉綠茶', price: [30, 35]},
+        {name: '阿薩姆紅茶', price: [30, 35]},
+        {name: '四季春青茶', price: [30, 35]},
+        {name: '黃金烏龍', price: [30, 35]},
+        {name: '四季春青茶', price: [35, 45]},
+        {name: '蜜果紅/綠', price: [35, 45]},
+        {name: '蒸菜紅/綠', price: [35, 45]},
+        {name: '鹹檸檬紅/青', price: [35, 45]},
+        {name: '綠意綠', price: [40, 55]},
+        {name: '檸檬綠', price: [40, 55]},
+        {name: '梅の綠', price: [40, 55]},
+        {name: '8冰綠/情人茶', price: [40, 55]},
+        {name: '多多綠', price: [40, 55]},
+        {name: '旺來綠/N', price: [40, 55]},
+        {name: '柚子紅/青', price: [40, 55]},
+        {name: '鮮柚綠(季節限定)', price: [50, 65]}
+      ],
+      '找奶茶': [
+        {name: '奶茶', price: [40, 55]},
+        {name: '奶綠', price: [40, 55]},
+        {name: '烏龍奶', price: [40, 55]},
+        {name: '珍珠奶茶', price: [40, 55]},
+        {name: '波霸奶茶', price: [40, 55]},
+        {name: '燕麥奶茶', price: [40, 55]},
+        {name: '燕麥奶綠', price: [40, 55]},
+        {name: '蜂蜜奶茶', price: [50, 65]},
+        {name: '布丁奶茶', price: [50, 65]},
+        {name: '紅茶瑪奇朵', price: [40, 55]},
+        {name: '青茶瑪奇朵', price: [40, 55]},
+        {name: '阿薩姆', price: [40, 55]},
+        {name: '可可芭蕾', price: [50, 65]}
+      ],
+      '找拿鐵': [
+        {name: '紅茶拿鐵', price: [50, 65]},
+        {name: '綠茶拿鐵', price: [50, 65]},
+        {name: '重焙烏龍拿鐵', price: [50, 65]},
+        {name: '珍珠小紅茶拿鐵', price: [50, 65]},
+        {name: '波霸紅茶拿鐵', price: [50, 65]},
+        {name: '燕麥紅茶拿鐵', price: [50, 65]},
+        {name: '波霸綠茶拿鐵', price: [50, 65]},
+        {name: '燕麥重焙烏龍拿鐵', price: [50, 65]},
+        {name: '布丁紅茶拿鐵', price: [55, 75]},
+        {name: '阿華田拿鐵', price: [50, 65]},
+        {name: '燕麥阿華田拿鐵', price: [50, 65]},
+        {name: '可可芭蕾拿鐵', price: [55, 75]}
+      ],
+      '找新鮮': [
+        {name: '蜜茶', price: [40, 55]},
+        {name: '8冰茶', price: [40, 55]},
+        {name: '柚子茶', price: [40, 55]},
+        {name: '檸檬汁', price: [50, 65]},
+        {name: '葡萄柚汁(季節限定)', price: [50, 65]},
+        {name: '金桔檸檬', price: [50, 65]},
+        {name: '檸檬梅汁', price: [50, 65]},
+        {name: '檸檬多多', price: [55, 75]},
+        {name: '葡萄柚多多(季節限定)', price: [55, 75]}
+      ],
+      '找冰淇淋': [
+        {name: '冰淇淋紅茶', price: [40, 55]},
+        {name: '芒果青', price: [40, 55]},
+        {name: '荔枝烏龍', price: [40, 55]},
+        {name: '冰淇淋奶茶', price: [50, 65]},
+        {name: '冰淇淋珍茶拿鐵', price: [55, 75]}
+      ]
+    };
+
+    const categorySelect = document.getElementById('category');
+    const drinkSelect = document.getElementById('drink');
+    const priceDisplay = document.getElementById('priceDisplay');
+    const sizeRadios = document.querySelectorAll('input[name="size"]');
+
+    // 當分類改變時更新飲料選項
+    categorySelect.addEventListener('change', function() {
+      const category = this.value;
+      drinkSelect.innerHTML = '<option value="">請選擇飲料</option>';
+
+      if (category && menuData[category]) {
+        drinkSelect.disabled = false;
+        menuData[category].forEach(item => {
+          const option = document.createElement('option');
+          option.value = item.name;
+          option.textContent = item.name;
+          option.dataset.priceM = item.price[0];
+          option.dataset.priceL = item.price[1];
+          drinkSelect.appendChild(option);
+        });
+      } else {
+        drinkSelect.disabled = true;
+      }
+
+      updatePrice();
+    });
+
+    // 當飲料或大小改變時更新價格
+    drinkSelect.addEventListener('change', updatePrice);
+    sizeRadios.forEach(radio => {
+      radio.addEventListener('change', updatePrice);
+    });
+
+    function updatePrice() {
+      const selectedDrink = drinkSelect.options[drinkSelect.selectedIndex];
+      const selectedSize = document.querySelector('input[name="size"]:checked');
+
+      if (selectedDrink && selectedDrink.value && selectedSize) {
+        const priceKey = selectedSize.dataset.price === 'm' ? 'priceM' : 'priceL';
+        const price = selectedDrink.dataset[priceKey];
+        priceDisplay.textContent = `NT$ ${price}`;
+      } else {
+        priceDisplay.textContent = '請選擇飲料';
+      }
+    }
+
+    // 表單提交
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      // 獲取選中的加料
+      const toppings = Array.from(document.querySelectorAll('input[name="toppings"]:checked'))
+        .map(cb => cb.value)
+        .join(', ');
+
+      // 獲取價格
+      const selectedDrink = drinkSelect.options[drinkSelect.selectedIndex];
+      const selectedSize = document.querySelector('input[name="size"]:checked');
+      const priceKey = selectedSize.dataset.price === 'm' ? 'priceM' : 'priceL';
+      const price = selectedDrink.dataset[priceKey];
+
+      // 獲取表單資料
+      const formData = {
+        name: document.getElementById('name').value,
+        category: document.getElementById('category').value,
+        drink: document.getElementById('drink').value,
+        size: selectedSize.value,
+        price: 'NT$ ' + price,
+        sugar: document.querySelector('input[name="sugar"]:checked').value,
+        ice: document.querySelector('input[name="ice"]:checked').value,
+        toppings: toppings,
+        notes: document.getElementById('notes').value
+      };
+
+      // 顯示載入狀態
+      const submitBtn = document.getElementById('submitBtn');
+      const loading = document.getElementById('loading');
+      const messageDiv = document.getElementById('message');
+
+      submitBtn.disabled = true;
+      loading.classList.add('show');
+      messageDiv.classList.remove('show');
+
+      // 呼叫後端函數
+      google.script.run
+        .withSuccessHandler(function(result) {
+          submitBtn.disabled = false;
+          loading.classList.remove('show');
+
+          if (result.success) {
+            messageDiv.textContent = result.message + ' 訂單編號: #' + result.orderNumber;
+            messageDiv.className = 'message success show';
+            document.getElementById('orderForm').reset();
+            drinkSelect.disabled = true;
+            drinkSelect.innerHTML = '<option value="">請先選擇分類</option>';
+            priceDisplay.textContent = '請選擇飲料';
+          } else {
+            messageDiv.textContent = result.message;
+            messageDiv.className = 'message error show';
+          }
+        })
+        .withFailureHandler(function(error) {
+          submitBtn.disabled = false;
+          loading.classList.remove('show');
+          messageDiv.textContent = '提交失敗: ' + error.message;
+          messageDiv.className = 'message error show';
+        })
+        .submitOrder(formData);
+    });
+  </script>
+</body>
+</html>
